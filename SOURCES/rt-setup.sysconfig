@@ -1,0 +1,4 @@
+#
+# Decide whether to turn off SLUB cpu_partial support
+#
+SLUB_CPU_PARTIAL="off"
