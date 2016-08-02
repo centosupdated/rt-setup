@@ -1,6 +1,6 @@
 Name: rt-setup
 Version: 1.59
-Release: 2%{?dist}
+Release: 4%{?dist}
 License: GPL+
 Summary: Setup RHEL-RT environment details
 Group: System Environment/Base
@@ -105,6 +105,14 @@ rm -rf %{buildroot}
 %attr(0755, root, root) %{_bindir}/rt-setup
 
 %changelog
+* Mon Jun 27 2016 John Kacur <jkacur@redhat.com> - 1.59-4
+- Rebuild for z-stream
+Resolves: rhbz#1348849
+* Tue Jun 14 2016 John Kacur <jkacur@redhat.com> - 1.59-3
+- Fix some spelling mistakes in the comments in rhel-rt.rules
+- Add udev rules to allow the realtime group to access msr and cpuid registers
+Resolves: rhbz#1348849
+
 * Fri Jul 10 2015 Clark Williams <williams@redhat.com> - 1.59-2
 - removed post-install script that disables irqbalance (1203764)
 - fixed typo in requires for tuned-profiles-realtime (1241936)
