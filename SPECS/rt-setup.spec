@@ -1,60 +1,46 @@
 Name: rt-setup
-Version: 1.59
-Release: 5%{?dist}
+Version: 2.0
+Release: 6%{?dist}
 License: GPL+
 Summary: Setup RHEL-RT environment details
 Group: System Environment/Base
-Source: realtime.conf
-Source1: rt-setup-kdump
-Source2: rhel-rt.rules
-Source3: kernel-is-rt
-Source4: rt-setup.sysconfig
-Source5: slub_cpu_partial_off
-Source6: rt-setup.service
-Source7: rt-setup.systemd
+Source: rt-setup-%{version}.tar.bz2
 
-BuildArch: noarch
+ExclusiveArch: x86_64
 BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 BuildRequires: gcc
-Requires: rtctl
+BuildRequires: systemd
 Requires: pam >= 0.99.6.2-3.26
 Requires: /usr/sbin/groupadd
 Requires: kexec-tools
-Requires: libcgroup
-Requires: python-libs
 Requires: tuna
 Requires: tuned
 Requires: tuned-profiles-realtime
+Requires: systemd
+
+%global debug_package %{nil}
 
 %description
 The 'rt-setup' package configures details required by RHEL-RT environment.
   - creates realtime group
   - adds realtime limits configuration for PAM
   - adds /usr/bin/rt-setup-kdump to config kdump in RT
-  - disables irqbalance by default
   - adds udev specific rules for threaded irqs and /dev/rtc access
   - adds /usr/bin/slub_cpu_partial_off to turn off cpu_partials in SLUB
+  - adds net-socket timestamp static key daemon (rt-entsk)
 
 %prep
+%setup
 
 %build
+make all
 
 %install
 rm -Rf %{buildroot}
-install -m 644 -D %{SOURCE0} %{buildroot}%{_sysconfdir}/security/limits.d/realtime.conf
-install -m 755 -D %{SOURCE1} %{buildroot}%{_bindir}/rt-setup-kdump
-install -m 755 -D %{SOURCE5} %{buildroot}%{_bindir}/slub_cpu_partial_off
-install -m 644 -D %{SOURCE2} %{buildroot}%{_sysconfdir}/udev/rules.d/99-rhel-rt.rules
-install -m 755 -D %{SOURCE3} %{buildroot}%{_sbindir}/kernel-is-rt
-install -m 755 -D %{SOURCE4} %{buildroot}%{_sysconfdir}/sysconfig/rt-setup
-install -m 644 -D %{SOURCE6} %{buildroot}%{_sysconfdir}/systemd/system/rt-setup.service
-install -m 755 -D %{SOURCE7} %{buildroot}%{_bindir}/rt-setup
+make DEST=%{buildroot} install
 
 %post
 /usr/sbin/groupadd -f -g 71 realtime
-
-# do not disable irqbalance on RHEL-RT 7.2
-#systemctl disable irqbalance
 
 if grep kernel.hung_task_panic /etc/sysctl.conf >/dev/null 2>&1
 then
@@ -100,11 +86,46 @@ rm -rf %{buildroot}
 %config(noreplace) %{_sysconfdir}/sysconfig/rt-setup
 %attr(0755, root, root) %{_bindir}/rt-setup-kdump
 %attr(0755, root, root) %{_bindir}/slub_cpu_partial_off
+%attr(0755, root, root) %{_sbindir}/rt-entsk
 %attr(0755, root, root) %{_sbindir}/kernel-is-rt
-%attr(0644, root, root) %{_sysconfdir}/systemd/system/rt-setup.service
+%attr(0644, root, root) %{_unitdir}/rt-setup.service
 %attr(0755, root, root) %{_bindir}/rt-setup
+%attr(0644, root, root) %{_unitdir}/rt-entsk.service
 
 %changelog
+* Fri Aug 24 2018 Clark Williams <williams@redhat.com> 2.0.6
+- check return value of open in rt-entsk to keep coverity happy
+Resolves: rhbz#1616038
+
+* Fri Aug 24 2018 Clark Williams <williams@redhat.com> 2.0.5
+- move pid-file write to after we daemonize rt-entask
+Resolves: rhbz#1616038
+
+* Wed Aug 22 2018 Clark Williams <williams@redhat.com> 2.0.4
+- add logic to write a pid file in rt-entsk (keep systemd happy)
+Resolves: rhbz#1616038
+
+* Wed Aug 22 2018 Clark Williams <williams@redhat.com> 2.0.3
+- fix errors with rt-entsk installation
+Resolves: rhbz#1616038
+
+* Wed Aug 22 2018 Clark Williams <williams@redhat.com> 2.0.2
+- fix installation of rt-entsk
+Resolves: rhbz#1616038
+
+* Mon Aug 20 2018 Clark Williams <williams@redhat.com> 2.0.1
+- build for RHEL 8.0.0
+- add rt-entsk program for forcing network timestamps enabled
+Resolves: rhbz#1616038
+
+* Wed Aug 08 2018 Clark Williams <williams@redhat.com> 1.59-8
+- remove libcgroup requirement
+- remove comment about irqbalance
+
+* Fri Jun 01 2018 Luis Claudio R. Goncalves <lgoncalv@redhat.com> 1.59-7
+- rt-setup no longer rrequires rtctl (1585198)
+Resolves: rhbz#1585198
+
 * Tue Jul 05 2016 John Kacur <jkacur@redhat.com> - 1.59-5
 - Rebuild for rhel-7.3
 Resolves: rhbz#1341783
