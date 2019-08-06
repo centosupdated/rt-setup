@@ -1,10 +1,10 @@
 Name: rt-setup
 Version: 2.0
-Release: 6%{?dist}
+Release: 9%{?dist}
 License: GPL+
 Summary: Setup RHEL-RT environment details
 Group: System Environment/Base
-Source: rt-setup-%{version}.tar.bz2
+Source: rt-setup-%{version}.1.tar.bz2
 
 ExclusiveArch: x86_64
 BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
@@ -93,6 +93,18 @@ rm -rf %{buildroot}
 %attr(0644, root, root) %{_unitdir}/rt-entsk.service
 
 %changelog
+* Tue Jun 18 2019 Luis Claudio R. Goncalves <lgoncalv@redhat.com> 2.0.9
+- repackage rt-entsk changes [1720202]
+Resolves: rhbz#1720202
+
+* Mon Jun 17 2019 Luis Claudio R. Goncalves <lgoncalv@redhat.com> 2.0.8
+- adjust the parameters for rt-entsk systemd unit [1720202]
+Resolves: rhbz#1720202
+
+* Thu Jun 13 2019 Luis Claudio R. Goncalves <lgoncalv@redhat.com> 2.0.7
+- adjust the parameters for rt-entsk systemd unit [1720202]
+Resolves: rhbz#1720202
+
 * Fri Aug 24 2018 Clark Williams <williams@redhat.com> 2.0.6
 - check return value of open in rt-entsk to keep coverity happy
 Resolves: rhbz#1616038
