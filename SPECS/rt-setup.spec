@@ -1,6 +1,6 @@
 Name: rt-setup
-Version: 2.0
-Release: 10%{?dist}
+Version: 2.1
+Release: 2%{?dist}
 License: GPL+
 Summary: Setup RHEL-RT environment details
 Group: System Environment/Base
@@ -95,6 +95,15 @@ rm -rf %{buildroot}
 %attr(0644, root, root) %{_unitdir}/rt-entsk.service
 
 %changelog
+* Mon Apr 01 2019 Clark Williams <williams@redhat.com> 2.1-2
+- added gating.yaml to turn on OSCI gating
+Resolves: rhbz#1682427
+
+* Wed Mar 27 2019 Clark Williams <williams@redhat.com> 2.1-1
+- build for RHEL 8.1.0
+- added OSCI gating test framework
+Resolves: rhbz#1682427
+
 * Tue Oct 23 2018 Clark Williams <williams@redhat.com> 2.0.10
 - rebuild to see if build-id continues to appear in the rpm
 
