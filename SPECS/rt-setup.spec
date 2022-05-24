@@ -1,6 +1,6 @@
 Name: rt-setup
 Version: 2.1
-Release: 3%{?dist}
+Release: 4%{?dist}
 License: GPL+
 Summary: Setup RHEL-RT environment details
 Group: System Environment/Base
@@ -19,7 +19,9 @@ Requires: tuned
 Requires: tuned-profiles-realtime
 Requires: systemd
 
-%global debug_package %{nil}
+# Patches
+Patch1: rt-setup-remove-strip-of-rt-entsk.patch
+
 
 %description
 The 'rt-setup' package configures details required by RHEL-RT environment.
@@ -32,6 +34,7 @@ The 'rt-setup' package configures details required by RHEL-RT environment.
 
 %prep
 %setup
+%patch1 -p1
 
 %build
 %set_build_flags
@@ -95,6 +98,10 @@ rm -rf %{buildroot}
 %attr(0644, root, root) %{_unitdir}/rt-entsk.service
 
 %changelog
+* Thu May 19 2022 John Kacur <jkacur@redhat.com> - 2.1-4
+- Remove '-s' argument to install to prevent stripping of rt-entsk
+Resolves: rhbz#2068537
+
 * Wed Jan 19 2022 John Kacur <jkacur@redhat.com> - 2.1-3
 - Rebuild for rhel-8.6, no functional change
 Resolves: rhbz#2042221
